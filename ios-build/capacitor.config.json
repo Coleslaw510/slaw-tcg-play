@@ -1,0 +1,9 @@
+{
+  "appId": "com.coleslaw.slawtcg",
+  "appName": "Slaw TCG",
+  "webDir": "www",
+  "backgroundColor": "#070a13",
+  "ios": {
+    "contentInset": "always"
+  }
+}
