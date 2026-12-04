@@ -2,7 +2,7 @@
 
 Public test build of [slaw-tcg](https://github.com/Coleslaw510/slaw-tcg) for opening on a computer without Tailscale.
 
-This repository contains **compiled front-end assets only** (no source). Current test build: **v2.3.0** (branch `ui-pocket-home`, commit eacfb9a). Play it at:
+This repository contains **compiled front-end assets only** (no source). Current test build: **v2.3.0** (branch `ui-pocket-home`, commit b0365a4). Play it at:
 
 **https://coleslaw510.github.io/slaw-tcg-play/**
 
