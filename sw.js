@@ -1,4 +1,4 @@
-const CACHE = 'slaw-tcg-v1.3.0';
+const CACHE = 'slaw-tcg-v1.4.0';
 const CORE = [
   './',
   './index.html',
@@ -32,6 +32,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/admin/')) return;
 
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {

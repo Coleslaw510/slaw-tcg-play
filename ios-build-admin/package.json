@@ -1,0 +1,14 @@
+{
+  "name": "slaw-tcg-admin-ios-build",
+  "private": true,
+  "version": "1.4.0",
+  "type": "module",
+  "description": "Capacitor-only build folder for the Slaw TCG Admin IPA",
+  "dependencies": {
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}

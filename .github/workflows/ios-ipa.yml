@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     tags:
-      - 'ios-*'
+      - 'ios-[0-9]*'
 
 permissions:
   contents: write
@@ -51,7 +51,7 @@ jobs:
             --exclude 'index.html' \
             --exclude 'assets' \
             ./ ios-build/www/
-          # App shell: same 1.3 code built with `npm run build:app` (relative base, no service worker).
+          # App shell: same app code built with `npm run build:app` (relative base, no service worker).
           cp -R ios-build/app-shell/. ios-build/www/
 
       - name: Add or sync the iOS project
