@@ -56,8 +56,16 @@ if (fs.existsSync(plistPath)) {
       '        <key>UIStatusBarStyle</key>\n        <string>UIStatusBarStyleLightContent</string>\n</dict>',
     );
   }
+  // Without a launch storyboard iOS falls back to a legacy 320x480 window and
+  // letterboxes the app, which reads as "it does not fill the screen".
+  const addKey = (key, value) => {
+    if (plist.includes(`<key>${key}</key>`)) return;
+    plist = plist.replace(/<\/dict>/, `        <key>${key}</key>\n        ${value}\n</dict>`);
+  };
+  addKey('UILaunchStoryboardName', '<string>LaunchScreen</string>');
+  addKey('UIRequiresFullScreen', '<true/>');
   fs.writeFileSync(plistPath, plist);
-  log('locked portrait orientation and light status bar');
+  log('locked portrait orientation, light status bar and a full-screen window');
 }
 
 // ---------------------------------------------------------------------------
