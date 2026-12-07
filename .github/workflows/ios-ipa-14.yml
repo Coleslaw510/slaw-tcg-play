@@ -1,0 +1,115 @@
+name: iOS unsigned IPA (macOS 14 pool)
+
+# Copied by Jarvis to Coleslaw510/slaw-tcg-play/.github/workflows/ios-ipa.yml
+# macOS minutes are not multiplied in the public play repo.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'ios-*'
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: ios-build
+    steps:
+      - name: Check out the play repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ios-build/package-lock.json
+
+      - name: Install Capacitor
+        run: npm ci
+
+      - name: Read app version
+        id: version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Stage the published site as the web bundle
+        working-directory: .
+        run: |
+          mkdir -p ios-build/www
+          rsync -a --delete \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'ios-build' \
+            --exclude 'preview' \
+            --exclude 'README.md' \
+            --exclude '.nojekyll' \
+            --exclude 'sw.js' \
+            --exclude 'index.html' \
+            --exclude 'assets' \
+            ./ ios-build/www/
+          # App shell: same 1.3 code built with `npm run build:app` (relative base, no service worker).
+          cp -R ios-build/app-shell/. ios-build/www/
+
+      - name: Add or sync the iOS project
+        run: |
+          if [ -d ios ]; then
+            npx cap sync ios
+          else
+            npx cap add ios
+          fi
+
+      - name: Polish icons, splash, orientation, status bar
+        run: |
+          node cap-ios-polish.mjs
+          ICON=ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          if [ -f "$ICON" ]; then sips -z 1024 1024 "$ICON" >/dev/null && sips -g pixelWidth "$ICON"; fi
+          /usr/libexec/PlistBuddy -c 'Print' ios/App/App/Info.plist
+          cat capacitor.config.json
+
+      - name: Archive (unsigned)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/SlawTCG.xcarchive" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY=""
+
+      - name: Package the IPA
+        run: |
+          APP="$RUNNER_TEMP/SlawTCG.xcarchive/Products/Applications/App.app"
+          if [ ! -d "$APP" ]; then
+            APP=$(find "$RUNNER_TEMP/SlawTCG.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)
+          fi
+          mkdir -p "$RUNNER_TEMP/Payload"
+          rm -rf "$RUNNER_TEMP/Payload/App.app"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/App.app"
+          cd "$RUNNER_TEMP"
+          zip -qry "SlawTCG-${{ steps.version.outputs.version }}.ipa" Payload
+          ls -lh "SlawTCG-${{ steps.version.outputs.version }}.ipa"
+
+      - name: Upload the IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SlawTCG-${{ steps.version.outputs.version }}-unsigned-ipa
+          path: ${{ runner.temp }}/SlawTCG-${{ steps.version.outputs.version }}.ipa
+          if-no-files-found: error
+
+      - name: Attach the IPA to a tag release
+        if: startsWith(github.ref, 'refs/tags/ios-')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ runner.temp }}/SlawTCG-${{ steps.version.outputs.version }}.ipa
+          name: Slaw TCG ${{ steps.version.outputs.version }} (unsigned IPA)
+          body: |
+            Unsigned iOS build of Slaw TCG ${{ steps.version.outputs.version }}.
+            Sign it with Signulous before installing.
