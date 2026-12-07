@@ -1,23 +1,20 @@
-name: iOS unsigned IPA (Admin)
+name: iOS admin unsigned IPA
 
-# Copied by Jarvis to Coleslaw510/slaw-tcg-play/.github/workflows/ios-admin-ipa.yml
-# macOS minutes are not multiplied in the public play repo.
+# Copied to Coleslaw510/slaw-tcg-play/.github/workflows/ios-admin-ipa.yml
+# Builds the Slaw TCG admin app (com.coleslaw.slawtcgadmin) from admin-ios-build/.
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'ios-admin-*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  ipa:
+  admin-ipa:
     runs-on: macos-latest
     defaults:
       run:
-        working-directory: ios-build-admin
+        working-directory: admin-ios-build
     steps:
       - name: Check out the play repo
         uses: actions/checkout@v4
@@ -27,7 +24,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ios-build-admin/package-lock.json
+          cache-dependency-path: admin-ios-build/package-lock.json
 
       - name: Install Capacitor
         run: npm ci
@@ -36,19 +33,8 @@ jobs:
         id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Stage the admin web build
-        run: |
-          rm -rf www
-          mkdir -p www
-          cp -R www-src/. www/
-
-      - name: Add or sync the iOS project
-        run: |
-          if [ -d ios ]; then
-            npx cap sync ios
-          else
-            npx cap add ios
-          fi
+      - name: Add the iOS project
+        run: npx cap add ios
 
       - name: Polish icons, splash, orientation, status bar
         run: |
@@ -91,13 +77,3 @@ jobs:
           name: SlawTCGAdmin-${{ steps.version.outputs.version }}-unsigned-ipa
           path: ${{ runner.temp }}/SlawTCGAdmin-${{ steps.version.outputs.version }}.ipa
           if-no-files-found: error
-
-      - name: Attach the IPA to a tag release
-        if: startsWith(github.ref, 'refs/tags/ios-admin-')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: ${{ runner.temp }}/SlawTCGAdmin-${{ steps.version.outputs.version }}.ipa
-          name: Slaw TCG Admin ${{ steps.version.outputs.version }} (unsigned IPA)
-          body: |
-            Unsigned iOS build of Slaw TCG Admin Admin ${{ steps.version.outputs.version }}.
-            Sign it with Signulous before installing.

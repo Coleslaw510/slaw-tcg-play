@@ -1,0 +1,10 @@
+{
+  "appId": "com.coleslaw.slawtcgadmin",
+  "appName": "Slaw TCG Admin",
+  "webDir": "app-shell",
+  "backgroundColor": "#2a0c14",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  }
+}
