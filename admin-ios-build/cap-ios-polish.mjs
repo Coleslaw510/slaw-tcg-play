@@ -90,7 +90,7 @@ if (fs.existsSync(iconSet)) {
 // ---------------------------------------------------------------------------
 // Solid #070a13 splash
 // ---------------------------------------------------------------------------
-const SPLASH_RGB = [0x2a, 0x0c, 0x14];
+const SPLASH_RGB = [0x07, 0x0a, 0x13];
 
 function chunk(type, data) {
   const length = Buffer.alloc(4);

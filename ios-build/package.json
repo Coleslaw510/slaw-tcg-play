@@ -1,7 +1,7 @@
 {
   "name": "slaw-tcg-ios-build",
   "private": true,
-  "version": "1.0.5",
+  "version": "1.0.6",
   "type": "module",
   "description": "Capacitor-only build folder used by the unsigned IPA workflow in Coleslaw510/slaw-tcg-play",
   "dependencies": {
