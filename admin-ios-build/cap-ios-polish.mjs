@@ -19,7 +19,7 @@ const log = (msg) => console.log(`cap-ios-polish: ${msg}`);
 // ---------------------------------------------------------------------------
 // Version from package.json
 // ---------------------------------------------------------------------------
-let version = '1.4.0';
+let version = '1.4.1';
 try {
   version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version || version;
 } catch {
