@@ -1,4 +1,4 @@
-const CACHE = 'slaw-tcg-v1.6.10';
+const CACHE = 'slaw-tcg-v1.6.11';
 const CORE = [
   './',
   './index.html',
